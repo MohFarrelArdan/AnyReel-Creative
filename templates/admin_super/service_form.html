@@ -85,12 +85,10 @@
 
         <div class="field">
           <label for="foto">Upload Gambar Cover (File)</label>
-          <input type="file" id="foto" name="foto" accept="image/*" />
-          {% if service.foto %}
-            <div style="margin-top: 8px;">
-              <img src="{{ service.foto.url }}" alt="Cover" style="height: 60px; border-radius: 8px; object-fit: cover;" />
-            </div>
-          {% endif %}
+          <input type="file" id="foto" name="foto" accept="image/*" onchange="previewServicePhoto(this)" />
+          <div id="serviceFotoPreviewWrap" style="margin-top: 8px; {% if not service.foto %}display: none;{% endif %}">
+            <img id="serviceFotoPreview" src="{% if service.foto %}{{ service.foto.url }}{% endif %}" alt="Cover" style="height: 60px; border-radius: 8px; object-fit: cover;" onerror="this.style.display='none'" />
+          </div>
           <span class="field-hint">Upload file gambar dari komputer (opsional)</span>
         </div>
 
@@ -137,6 +135,19 @@
     const previewEl = document.getElementById('rupiahPreview');
     if (previewEl) {
       previewEl.textContent = new Intl.NumberFormat('id-ID').format(num);
+    }
+  }
+  function previewServicePhoto(input) {
+    if (input.files && input.files[0]) {
+      const wrap = document.getElementById('serviceFotoPreviewWrap');
+      const img = document.getElementById('serviceFotoPreview');
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        img.src = e.target.result;
+        img.style.display = 'block';
+        wrap.style.display = 'block';
+      };
+      reader.readAsDataURL(input.files[0]);
     }
   }
   // Initialize on load

@@ -4,9 +4,9 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
-from django.http import JsonResponse, HttpResponseBadRequest
+from django.http import JsonResponse, HttpResponseBadRequest, HttpResponse, FileResponse, Http404
 from django.views.decorators.csrf import csrf_exempt
-from app.models import UserAdmin, UserPengguna, Pesanan, Layanan, Artikel, KomentarArtikel
+from app.models import UserAdmin, UserPengguna, Pesanan, Layanan, Artikel, KomentarArtikel, MediaFile
 from app.midtrans import (
     create_snap_transaction,
     process_midtrans_notification,
@@ -529,6 +529,49 @@ def pesan_upload_footageView(request, order_id):
     if referer and 'upload-footage' not in referer:
         return redirect(referer)
     return redirect('payment_page', order_id=pesanan.clean_order_id)
+
+
+def serve_mediaView(request, file_path):
+    """
+    Menyajikan file media yang tersimpan di database (Supabase PostgreSQL)
+    sehingga gambar/file upload berfungsi penuh di lingkungan serverless read-only (Vercel)
+    maupun lokal. Fallback ke disk lokal MEDIA_ROOT jika belum ada di DB.
+    """
+    import hashlib
+    import mimetypes
+    import os
+    from django.conf import settings
+    from django.utils._os import safe_join
+
+    normalized = str(file_path).replace('\\', '/').lstrip('/')
+    media_obj = MediaFile.objects.filter(name=normalized).first()
+
+    if media_obj is not None:
+        raw_bytes = bytes(media_obj.data)
+        etag = f'"{hashlib.md5(raw_bytes).hexdigest()}"'
+        if request.META.get('HTTP_IF_NONE_MATCH') == etag:
+            resp = HttpResponse(status=304)
+            resp['ETag'] = etag
+            resp['Cache-Control'] = 'public, max-age=86400'
+            return resp
+
+        resp = HttpResponse(raw_bytes, content_type=media_obj.content_type or 'application/octet-stream')
+        resp['Content-Length'] = str(len(raw_bytes))
+        resp['ETag'] = etag
+        resp['Cache-Control'] = 'public, max-age=86400'
+        return resp
+
+    # Fallback ke file media lokal (untuk file lama di disk pengembangan lokal)
+    try:
+        local_path = safe_join(str(settings.MEDIA_ROOT), normalized)
+    except Exception:
+        raise Http404("File media tidak ditemukan.")
+
+    if os.path.isfile(local_path):
+        content_type, _ = mimetypes.guess_type(local_path)
+        return FileResponse(open(local_path, 'rb'), content_type=content_type or 'application/octet-stream')
+
+    raise Http404("File media tidak ditemukan.")
 
 
 

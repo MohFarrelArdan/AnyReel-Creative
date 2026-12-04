@@ -21,11 +21,11 @@ class Provinsi(models.Model):
         return f"{self.nama_provinsi}"
 
 def rename_photo_anggota(instance, filename):
-    ext = filename.split('.')[-1]
+    ext = filename.split('.')[-1].lower() if '.' in filename else 'jpg'
     username = instance.user.username
     timestamp = timezone.now().strftime('%Y%m%d%H%M%S')
     new_filename = f"{username}_{timestamp}.{ext}"
-    return os.path.join('img_profile/anggota/', new_filename)
+    return f"img_profile/anggota/{new_filename}"
 
 class UserPengguna(models.Model):
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)    
@@ -55,22 +55,20 @@ class UserPengguna(models.Model):
         try:
             old_instance = UserPengguna.objects.get(pk=self.pk)
             if old_instance.photo and old_instance.photo != self.photo:
-                old_photo_path = os.path.join(
-                    settings.MEDIA_ROOT,
-                    old_instance.photo.name
-                )
-                if os.path.isfile(old_photo_path):
-                    os.remove(old_photo_path)
+                try:
+                    old_instance.photo.delete(save=False)
+                except Exception:
+                    pass
         except UserPengguna.DoesNotExist:
             pass
         super().save(*args, **kwargs)
 
 def rename_photo_admin(instance, filename):
-    ext = filename.split('.')[-1]
+    ext = filename.split('.')[-1].lower() if '.' in filename else 'jpg'
     username = instance.username
     timestamp = timezone.now().strftime('%Y%m%d%H%M%S') 
     new_filename = f"{username}_{timestamp}.{ext}"
-    return os.path.join('img_profile/admin/', new_filename)  
+    return f"img_profile/admin/{new_filename}"
 
 
 class UserAdmin(models.Model):
@@ -86,9 +84,10 @@ class UserAdmin(models.Model):
         try:
             old_instance = UserAdmin.objects.get(pk=self.pk)
             if old_instance.photo and old_instance.photo != self.photo:
-                old_photo_path = os.path.join(settings.MEDIA_ROOT, old_instance.photo.name)
-                if os.path.isfile(old_photo_path):
-                    os.remove(old_photo_path)
+                try:
+                    old_instance.photo.delete(save=False)
+                except Exception:
+                    pass
         except UserAdmin.DoesNotExist:
             pass  
 
@@ -270,13 +269,15 @@ class KomentarArtikel(models.Model):
 
 
 def rename_web_logo(instance, filename):
-    ext = filename.split('.')[-1]
+    ext = filename.split('.')[-1].lower() if '.' in filename else 'png'
     return f"site/logo_{timezone.now().strftime('%Y%m%d%H%M%S')}.{ext}"
 
 
 def rename_team_photo(instance, filename):
-    ext = filename.split('.')[-1]
-    safe_name = instance.nama.lower().replace(' ', '_') if instance.nama else 'member'
+    import re
+    ext = filename.split('.')[-1].lower() if '.' in filename else 'jpg'
+    raw_name = instance.nama.lower().strip() if instance.nama else 'member'
+    safe_name = re.sub(r'[^a-z0-9]+', '_', raw_name).strip('_') or 'member'
     return f"team/{safe_name}_{timezone.now().strftime('%Y%m%d%H%M%S')}.{ext}"
 
 
@@ -487,6 +488,27 @@ class AnggotaTim(models.Model):
         if not self.keahlian:
             return []
         return [k.strip() for k in self.keahlian.split(',') if k.strip()]
+
+
+class MediaFile(models.Model):
+    """
+    Menyimpan binary file media (foto profil, foto tim, cover layanan, logo, dll.)
+    langsung di database PostgreSQL (Supabase) agar persisten dan bebas error
+    Read-only file system di lingkungan serverless Vercel.
+    """
+    name = models.CharField(max_length=500, unique=True, db_index=True)
+    content_type = models.CharField(max_length=150, default='application/octet-stream')
+    data = models.BinaryField()
+    size = models.PositiveBigIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Media File"
+        verbose_name_plural = "Media Files"
+
+    def __str__(self):
+        return f"{self.name} ({self.size} bytes)"
 
 
 

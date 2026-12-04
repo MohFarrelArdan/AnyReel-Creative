@@ -25,6 +25,7 @@ urlpatterns = [
     path('payment/check/<str:order_id>/', views.payment_check_statusView, name='payment_check_status'),
     path('pesanan/<str:order_id>/simulasi/', views.payment_simulate_sandboxView, name='payment_simulate_sandbox'),
     path('pesanan/<str:order_id>/upload-footage/', views.pesan_upload_footageView, name='pesan_upload_footage'),
+    path('media/<path:file_path>', views.serve_mediaView, name='serve_media'),
 ]
 
 if settings.DEBUG:
