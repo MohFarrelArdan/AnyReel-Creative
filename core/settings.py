@@ -38,6 +38,7 @@ DEBUG = True
 ALLOWED_HOSTS = ['*']
 
 CSRF_TRUSTED_ORIGINS = [
+    'https://any-reel-creative-olive.vercel.app',
     'https://*.vercel.app',
     'https://*.supabase.co',
     'http://localhost:8000',
@@ -214,12 +215,17 @@ MEDIA_ROOT = Path('/tmp/media') if os.environ.get('VERCEL') else BASE_DIR / 'med
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# Session settings
+# Session & CSRF settings
+IS_VERCEL = bool(os.environ.get('VERCEL'))
 SESSION_COOKIE_AGE = 86400 * 14  # 14 days
 SESSION_SAVE_EVERY_REQUEST = False  # Avoid concurrent write collisions / session drops
 SESSION_COOKIE_SAMESITE = 'Lax'
 SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SECURE = IS_VERCEL
+
 CSRF_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_HTTPONLY = False
+CSRF_COOKIE_SECURE = IS_VERCEL
 
 # Reverse Proxy / SSL settings (for Vercel & HTTPS proxies)
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')

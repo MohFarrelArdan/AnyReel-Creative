@@ -1,5 +1,7 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.cache import never_cache
+from django.views.decorators.csrf import ensure_csrf_cookie
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm
@@ -9,6 +11,8 @@ from .decorators_admin import is_admin_user
 
 
 @login_required
+@never_cache
+@ensure_csrf_cookie
 def index(request):
     today = timezone.localdate()
 

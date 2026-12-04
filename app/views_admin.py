@@ -367,9 +367,19 @@ def article_delete(request, article_id):
 # ==========================================
 # ORDERS (PESANAN) MANAGEMENT
 # ==========================================
+def _get_order_by_id(order_id):
+    clean_id = str(order_id).strip().lstrip('#')
+    order = Pesanan.objects.filter(order_id=f"#{clean_id}").first()
+    if not order:
+        order = Pesanan.objects.filter(order_id=clean_id).first()
+    if not order:
+        order = get_object_or_404(Pesanan, order_id=order_id)
+    return order
+
+
 @admin_required
 def order_status_update(request, order_id):
-    order = get_object_or_404(Pesanan, order_id=order_id)
+    order = _get_order_by_id(order_id)
     if request.method == 'POST':
         new_status = request.POST.get('status')
         if new_status in ['Pending', 'In progress', 'Completed', 'Cancelled']:
@@ -381,7 +391,7 @@ def order_status_update(request, order_id):
 
 @admin_required
 def order_delete(request, order_id):
-    order = get_object_or_404(Pesanan, order_id=order_id)
+    order = _get_order_by_id(order_id)
     if request.method == 'POST':
         oid = order.order_id
         order.delete()

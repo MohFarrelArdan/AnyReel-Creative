@@ -163,16 +163,16 @@
             {% endif %}
           </td>
           <td style="text-align: right; white-space: nowrap;">
-            <form method="POST" action="{% url 'app:order_status_update' pesanan.order_id %}" style="display: inline-flex; gap: 6px; align-items: center; margin-right: 6px;">
+            <form method="POST" action="{% url 'app:order_status_update' pesanan.clean_order_id %}" style="display: inline-flex; gap: 6px; align-items: center; margin-right: 6px;">
               {% csrf_token %}
-              <select name="status" onchange="this.form.submit()" style="padding: 5px 8px; font-size: 11px; border-radius: 8px; border: 1px solid var(--line); background: #fafbf8; outline: 0; cursor: pointer;">
+              <select name="status" onchange="submitOrderFormWithCsrf(this.form)" style="padding: 5px 8px; font-size: 11px; border-radius: 8px; border: 1px solid var(--line); background: #fafbf8; outline: 0; cursor: pointer;">
                 <option value="In progress" {% if pesanan.status == 'In progress' %}selected{% endif %}>Diproses</option>
                 <option value="Completed" {% if pesanan.status == 'Completed' %}selected{% endif %}>Selesai</option>
                 <option value="Pending" {% if pesanan.status == 'Pending' %}selected{% endif %}>Pending</option>
                 <option value="Cancelled" {% if pesanan.status == 'Cancelled' %}selected{% endif %}>Batal</option>
               </select>
             </form>
-            <form method="POST" action="{% url 'app:order_delete' pesanan.order_id %}" style="display: inline;" onsubmit="return confirm('Hapus pesanan {{ pesanan.order_id }}?');">
+            <form method="POST" action="{% url 'app:order_delete' pesanan.clean_order_id %}" style="display: inline;" onsubmit="return confirmOrderDelete(this, '{{ pesanan.order_id|escapejs }}');">
               {% csrf_token %}
               <button type="submit" class="btn btn-danger" style="padding: 5px 8px; font-size: 10px;" title="Hapus Pesanan">
                 <i class="fa-solid fa-trash"></i>
@@ -267,4 +267,31 @@
     </a>
   </div>
 </div>
+
+<script>
+  function getCsrfCookie() {
+    var match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+    return match ? decodeURIComponent(match[1]) : null;
+  }
+
+  function syncFormCsrf(form) {
+    var cookieToken = getCsrfCookie();
+    if (!cookieToken || !form) return;
+    var input = form.querySelector('input[name="csrfmiddlewaretoken"]');
+    if (input) {
+      input.value = cookieToken;
+    }
+  }
+
+  function submitOrderFormWithCsrf(form) {
+    syncFormCsrf(form);
+    form.submit();
+  }
+
+  function confirmOrderDelete(form, orderId) {
+    if (!confirm('Hapus pesanan ' + orderId + '?')) return false;
+    syncFormCsrf(form);
+    return true;
+  }
+</script>
 {% endblock %}
