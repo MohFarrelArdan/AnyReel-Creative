@@ -119,7 +119,6 @@ def seed_initial_data():
             Artikel.objects.create(**data)
 
     seed_team_and_settings()
-    seed_demo_accounts()
 
 
 def seed_team_and_settings():
@@ -204,106 +203,4 @@ def seed_team_and_settings():
         ]
         for t in team_list:
             AnggotaTim.objects.create(**t)
-
-
-
-def seed_demo_accounts():
-    """
-    Sets up default Admin Demo and User Demo accounts if they do not exist,
-    or resets their credentials so they are always guaranteed to work.
-    """
-    from django.contrib.auth.models import User
-    from app.models import UserAdmin, UserPengguna, Provinsi, Pesanan
-
-    # Ensure at least 1 Provinsi exists for profile FK
-    provinsi, _ = Provinsi.objects.get_or_create(
-        nama_provinsi="Sulawesi Selatan",
-        defaults={'aktif': True}
-    )
-
-    # 1. Admin Demo Account
-    # Username: admin / Email: admin@framehaus.studio / Pass: admin123
-    admin_user, _ = User.objects.get_or_create(username="admin")
-    admin_user.email = "admin@framehaus.studio"
-    admin_user.first_name = "Farrel Ardan"
-    admin_user.last_name = "Super Admin"
-    admin_user.is_superuser = True
-    admin_user.is_staff = True
-    admin_user.is_active = True
-    if not admin_user.check_password("admin123"):
-        admin_user.set_password("admin123")
-    admin_user.save()
-
-    UserAdmin.objects.get_or_create(
-        username=admin_user,
-        defaults={
-            'telp': '081234567890',
-            'gender': 'Laki-laki',
-        }
-    )
-
-    # Also update muhfarelardan if exists to share password admin123
-    mf_user = User.objects.filter(username="muhfarelardan").first()
-    if mf_user:
-        if not mf_user.check_password("admin123"):
-            mf_user.set_password("admin123")
-        mf_user.last_name = "Super Admin"
-        mf_user.is_superuser = True
-        mf_user.is_staff = True
-        mf_user.save()
-        UserAdmin.objects.get_or_create(
-            username=mf_user,
-            defaults={'telp': '081234567890', 'gender': 'Laki-laki'}
-        )
-
-    # 2. User Demo Account
-    # Username: user / Email: user@framehaus.studio / Pass: user123
-    demo_user, _ = User.objects.get_or_create(username="user")
-    demo_user.email = "user@framehaus.studio"
-    demo_user.first_name = "Nara Rahman"
-    demo_user.last_name = "Pengguna"
-    demo_user.is_superuser = False
-    demo_user.is_staff = False
-    demo_user.is_active = True
-    if not demo_user.check_password("user123"):
-        demo_user.set_password("user123")
-    demo_user.save()
-
-    UserPengguna.objects.get_or_create(
-        user=demo_user,
-        defaults={
-            'telp': '089876543210',
-            'gender': 'Perempuan',
-            'alamat': 'Jl. Boulevard Panakkukang No. 12, Kota Makassar',
-            'provinsi_anggota': provinsi,
-            'jafung': 'Creative Producer',
-            'nuptk': '20261019882901',
-            'bidang_keahlian': 'Brand Video & Digital Media',
-            'link_sinta': 'https://sinta.kemdikbud.go.id',
-            'link_google_scholar': 'https://scholar.google.com',
-        }
-    )
-
-    # 3. Create sample orders for demo_user so the dashboard shows real activity
-    if Pesanan.objects.filter(user=demo_user).count() == 0:
-        Pesanan.objects.create(
-            order_id='#FH-2026',
-            user=demo_user,
-            layanan_nama='Short-form Reels / TikTok / Shorts (x2)',
-            total_harga=700000,
-            status='In progress',
-            kategori='social',
-            durasi='1–2 Hari',
-            catatan='Video konten fashion campaign musim panas, warna pastel.'
-        )
-        Pesanan.objects.create(
-            order_id='#FH-2027',
-            user=demo_user,
-            layanan_nama='Commercial & Brand Advertisement',
-            total_harga=1500000,
-            status='Completed',
-            kategori='brand',
-            durasi='3–5 Hari',
-            catatan='TVC launching produk kopi lokal Makassar, grading Rec.709.'
-        )
 

@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}Masuk — FRAMEHAUS Management Platform{% endblock %}
+{% block title %}Masuk — AnyReel Creative Management Platform{% endblock %}
 
 {% block extra_styles %}
 .auth-wrap {
@@ -174,7 +174,7 @@
 {% block content %}
 <div class="auth-wrap">
   <div class="auth-topline">
-    SECURE ACCESS · <b>FRAMEHAUS MANAGEMENT</b> · SISTEM TERINTEGRASI
+    SECURE ACCESS · <b>ANYREEL CREATIVE MANAGEMENT</b> · SISTEM TERINTEGRASI
   </div>
 
   <div class="auth-body">
@@ -189,41 +189,12 @@
               <path d="m10 8 6 4-6 4z"/>
             </svg>
           </span>
-          {{ web_setting.logo_text|default:"FRAMEHAUS" }}<span>{{ web_setting.logo_badge|default:"®" }}</span>
+          {{ web_setting.logo_text|default:"AnyReel Creative" }}<span>{{ web_setting.logo_badge|default:"®" }}</span>
         {% endif %}
       </div>
 
       <h1>Selamat Datang</h1>
       <p class="subtitle">Masuk ke akun Anda untuk mengelola profil, database anggota, dan aktivitas dashboard.</p>
-
-      <!-- QUICK DEMO SELECTOR (ONE-CLICK LOGIN) -->
-      <div style="background: #edf3e4; border: 1.5px solid #a8c980; border-radius: 16px; padding: 14px 16px; margin-bottom: 22px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-          <strong style="font: 700 11px 'DM Mono', monospace; text-transform: uppercase; color: #354920; letter-spacing: .08em; display: flex; align-items: center; gap: 6px;">
-            <span>⚡ PILIH AKUN DEMO (1-KLIK)</span>
-          </strong>
-          <span style="font-size: 9px; background: var(--dark); color: var(--lime); font-weight: 700; padding: 2px 8px; border-radius: 12px;">AUTO-FILL</span>
-        </div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-          <button type="button" id="btnDemoAdmin" onclick="fillDemo('admin', 'admin123', 'admin')" style="background: #fff; border: 1.5px solid #9bbd72; border-radius: 10px; padding: 10px 12px; cursor: pointer; text-align: left; transition: all 0.2s;" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.08)'" onmouseout="this.style.boxShadow='none'">
-            <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 2px;">
-              <span style="width: 8px; height: 8px; border-radius: 50%; background: #2e7d32;"></span>
-              <strong style="font: 800 13px 'Manrope', sans-serif; color: var(--ink);">Super Admin</strong>
-            </div>
-            <div style="font: 600 11px 'DM Mono', monospace; color: #435429;">user: <b>admin</b></div>
-            <div style="font: 500 10px 'DM Mono', monospace; color: #737c68;">pass: <b>admin123</b></div>
-          </button>
-
-          <button type="button" id="btnDemoUser" onclick="fillDemo('user', 'user123', 'user')" style="background: #fff; border: 1.5px solid #9bbd72; border-radius: 10px; padding: 10px 12px; cursor: pointer; text-align: left; transition: all 0.2s;" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.08)'" onmouseout="this.style.boxShadow='none'">
-            <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 2px;">
-              <span style="width: 8px; height: 8px; border-radius: 50%; background: #0288d1;"></span>
-              <strong style="font: 800 13px 'Manrope', sans-serif; color: var(--ink);">Demo Member</strong>
-            </div>
-            <div style="font: 600 11px 'DM Mono', monospace; color: #435429;">user: <b>user</b></div>
-            <div style="font: 500 10px 'DM Mono', monospace; color: #737c68;">pass: <b>user123</b></div>
-          </button>
-        </div>
-      </div>
 
       <form method="POST" action="{% url 'login' %}">
         {% csrf_token %}
@@ -267,29 +238,7 @@
   </div>
 
   <div class="auth-bottom">
-    © 2026 FRAMEHAUS STUDIO · SEMUA HAK CIPTA DILINDUNGI
+    © 2026 ANYREEL CREATIVE · SEMUA HAK CIPTA DILINDUNGI
   </div>
 </div>
-
-<script>
-  function fillDemo(username, password, role) {
-    const userField = document.getElementById('email');
-    const passField = document.getElementById('password');
-    if (userField && passField) {
-      userField.value = username;
-      passField.value = password;
-      userField.focus();
-
-      const bAdmin = document.getElementById('btnDemoAdmin');
-      const bUser = document.getElementById('btnDemoUser');
-      if (role === 'admin') {
-        if (bAdmin) { bAdmin.style.background = '#d8f3b2'; bAdmin.style.borderColor = 'var(--dark)'; }
-        if (bUser) { bUser.style.background = '#fff'; bUser.style.borderColor = '#9bbd72'; }
-      } else if (role === 'user') {
-        if (bUser) { bUser.style.background = '#d8f3b2'; bUser.style.borderColor = 'var(--dark)'; }
-        if (bAdmin) { bAdmin.style.background = '#fff'; bAdmin.style.borderColor = '#9bbd72'; }
-      }
-    }
-  }
-</script>
 {% endblock %}

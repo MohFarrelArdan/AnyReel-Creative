@@ -26,7 +26,7 @@ def homeView(request):
     featured_services = Layanan.objects.filter(aktif=True).order_by('urutan')[:4]
     latest_articles = Artikel.objects.all().order_by('-created_at')[:3]
     return render(request, 'home.html', {
-        'title': 'FRAMEHAUS — Creative Video Editing Studio',
+        'title': 'AnyReel Creative — Creative Video Editing Studio',
         'services': featured_services,
         'articles': latest_articles,
     })
@@ -40,7 +40,7 @@ def aboutView(request):
     from app.models import AnggotaTim
     team_members = AnggotaTim.objects.filter(aktif=True).order_by('urutan', 'id')
     return render(request, 'about.html', {
-        'title': 'About Us — FRAMEHAUS Creative Studio',
+        'title': 'About Us — AnyReel Creative Studio',
         'team_members': team_members,
     })
 
@@ -59,7 +59,7 @@ def artikelView(request):
         articles = articles.filter(judul__icontains=search) | articles.filter(ringkasan__icontains=search)
 
     return render(request, 'artikel.html', {
-        'title': 'Journal & Artikel Kreatif — FRAMEHAUS',
+        'title': 'Journal & Artikel Kreatif — AnyReel Creative',
         'articles': articles,
         'selected_category': category,
         'search': search,
@@ -103,7 +103,7 @@ def artikel_detailView(request, article_id):
     categories = Artikel.KATEGORI_CHOICES
 
     return render(request, 'artikel_detail.html', {
-        'title': f'{article.judul} — FRAMEHAUS Journal',
+        'title': f'{article.judul} — AnyReel Creative Journal',
         'article': article,
         'comments': comments,
         'comment_count': comments.count(),
@@ -131,7 +131,7 @@ def shopView(request):
     all_services = Layanan.objects.filter(aktif=True).order_by('urutan')
 
     return render(request, 'shop.html', {
-        'title': 'Katalog Layanan Video Editing — FRAMEHAUS',
+        'title': 'Katalog Layanan Video Editing — AnyReel Creative',
         'services': services,
         'all_services': all_services,
         'selected_category': category,
@@ -153,7 +153,7 @@ def service_detailView(request, service_id):
     related_services = Layanan.objects.filter(aktif=True).exclude(pk=service.id).order_by('?')[:3]
 
     return render(request, 'service_detail.html', {
-        'title': f'{service.nama} — FRAMEHAUS Studio',
+        'title': f'{service.nama} — AnyReel Creative Studio',
         'service': service,
         'related_services': related_services,
     })
@@ -169,7 +169,7 @@ def kontakView(request):
         return redirect('kontak')
 
     return render(request, 'kontak.html', {
-        'title': 'Hubungi Kami — FRAMEHAUS Studio',
+        'title': 'Hubungi Kami — AnyReel Creative Studio',
     })
 
 
@@ -210,7 +210,7 @@ def loginView(request):
         return redirect('login')
 
     return render(request, 'login.html', {
-        'title': 'Login — FRAMEHAUS',
+        'title': 'Login — AnyReel Creative',
         'heading': 'Login',
         'next': next_url,
     })
@@ -246,7 +246,7 @@ def registerView(request):
             return redirect('login')
 
     return render(request, 'register.html', {
-        'title': 'Daftar Akun — FRAMEHAUS',
+        'title': 'Daftar Akun — AnyReel Creative',
         'heading': 'Pendaftaran Akun',
     })
 
@@ -354,7 +354,7 @@ def payment_pageView(request, order_id):
     midtrans_cfg = get_midtrans_config()
 
     context = {
-        'title': f'Pembayaran {pesanan.order_id} — FRAMEHAUS',
+        'title': f'Pembayaran {pesanan.order_id} — AnyReel Creative',
         'pesanan': pesanan,
         'snap_token': pesanan.snap_token,
         'snap_redirect_url': pesanan.snap_redirect_url,
@@ -412,7 +412,7 @@ def payment_finishView(request):
                 pass
 
     context = {
-        'title': 'Status Pembayaran — FRAMEHAUS Studio',
+        'title': 'Status Pembayaran — AnyReel Creative Studio',
         'order_id': order_id,
         'status_code': status_code,
         'transaction_status': transaction_status,
